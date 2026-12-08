@@ -1,0 +1,7 @@
+[versions]
+kotlin = "2.5.0"
+dokka = "2.3.0"
+
+[libraries]
+dokka-gradle-plugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }

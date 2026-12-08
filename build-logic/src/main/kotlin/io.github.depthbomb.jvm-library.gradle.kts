@@ -1,3 +1,6 @@
+import org.jetbrains.dokka.gradle.DokkaExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+
 plugins {
     `java-library`
     id("org.jetbrains.kotlin.jvm")
@@ -8,7 +11,7 @@ plugins {
 
 group = "io.github.depthbomb"
 
-kotlin {
+extensions.configure<KotlinJvmProjectExtension> {
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(25))
         vendor.set(JvmVendorSpec.AMAZON)
@@ -22,18 +25,20 @@ tasks.withType<Jar>().configureEach {
     }
 }
 
-java {
+extensions.configure<JavaPluginExtension> {
     withSourcesJar()
 }
 
+val htmlDocs = extensions.getByType<DokkaExtension>().dokkaPublications.named("html")
 val apiDocsJar = tasks.register<Jar>("apiDocsJar") {
     description = "Packages the generated API documentation in the Javadoc JAR."
     archiveClassifier.set("javadoc")
     dependsOn(tasks.named("dokkaGeneratePublicationHtml"))
-    from(dokka.dokkaPublications.named("html").flatMap { it.outputDirectory })
+    from(htmlDocs.flatMap { it.outputDirectory })
 }
 
 val repositoryUrl = providers.gradleProperty("projectUrl").orElse("https://github.com/depthbomb/kotlin-packages")
+val publishing = extensions.getByType<PublishingExtension>()
 val library = publishing.publications.create<MavenPublication>("library") {
     from(components["java"])
     artifact(apiDocsJar)
@@ -67,7 +72,7 @@ val library = publishing.publications.create<MavenPublication>("library") {
 
 // Keep release signing and staging separate from ordinary builds and local development.
 if (providers.gradleProperty("centralRelease").isPresent) {
-    signing {
+    extensions.configure<SigningExtension> {
         useGpgCmd()
         sign(library)
     }

@@ -1,10 +1,11 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 plugins {
     id("io.github.depthbomb.jvm-library")
 }
 
-kotlin {
+extensions.configure<KotlinJvmProjectExtension> {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_11)
         freeCompilerArgs.add("-Xjdk-release=11")
@@ -16,10 +17,10 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 dependencies {
-    testImplementation(kotlin("test-junit5"))
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    add("testImplementation", kotlin("test-junit5"))
+    add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test {
+tasks.named<Test>("test") {
     useJUnitPlatform()
 }
